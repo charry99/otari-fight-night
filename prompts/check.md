@@ -13,7 +13,7 @@ rent: Maple Court Apartments, Riverside Lofts, Oak Street Property
 entertainment: Starlight Cinema, Vinyl Vault, Game Den, Riverside Theater
 health: Greenleaf Pharmacy, Summit Dental, Wellness Clinic, Clear Vision Optics
 office: Paper Trail Supply, Desk Depot, Print Hub, Cable Depot
-- note: no curly quotes, no leading or trailing spaces. Do not invent or delete note words.
+- note: no curly quotes, no leading or trailing spaces. A note that contains only spaces becomes an empty string. Do not invent or delete note words.
 - If amount and category are swapped, swap them back.
 
 Only a row with an empty id is junk: "drop": true. Every row with an id is real and must be returned. Never change an id. Return every row, in order, as a JSON array only, no commentary.
