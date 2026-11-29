@@ -1,42 +1,35 @@
-# Jam Sesh #1 entry team: knowledge-and-vote
+# Jam Sesh #1 entry team: knowledge-clean-check
 #
-# Three stages, each with a job the fight card can see:
-#   1. clean    - main repair. Small batches (5) so the model loses fewer rows.
-#                 The prompt carries the generator knowledge the rules allow:
-#                 the vendor list, vendor to category mapping, category synonyms,
-#                 date formats, and the fixed year 2026.
-#   2. category - a vote on the category column only. Category is the stock
-#                 team's weakest column (31.6% repair on the kit's example card).
-#                 A vote stage can only change that one column, so it cannot
-#                 break dates, amounts, or vendors. Two different models vote;
-#                 ties go to the first (qwen2.5:3b).
-#   3. check    - verifier with one retry. Re-checks every row against the same
-#                 knowledge tables and re-asks rows it flags. The kit's own
-#                 verifier-comparison experiment showed removing the verifier
-#                 tripled broken-cell penalties, so this stage stays.
+# Two stages:
+#   1. clean - main repair. The prompt carries the generator knowledge the
+#              rules allow: the vendor list, vendor to category mapping,
+#              category synonyms, date formats, and the fixed year 2026.
+#              Category comes from the vendor table, so it is set here too.
+#   2. check - verifier with one retry. Re-checks every row against the same
+#              knowledge tables (including category-must-match-vendor) and
+#              re-asks rows it flags. The kit's own verifier-comparison
+#              experiment showed removing the verifier tripled broken-cell
+#              penalties, so this stage stays.
 #
-# Models: qwen2.5:3b (1.93 GB) + qwen2.5:1.5b (~1.0 GB) = ~2.9 GB of weights,
-# well inside the 16 GB rule. If the vote does not earn its place on a test
-# fight, use team-fallback.yml (same team minus the vote, 1.93 GB).
+# An earlier three-stage design added a two-model vote on the category
+# column between clean and check. It scored well on a 20-row test fight
+# but roughly doubled the team's runtime; on this CPU-only machine the
+# 50-row scored fight has to finish in one sitting, so the vote is out
+# and batches are 10. The vote design is kept in git history.
+#
+# Model: qwen2.5:3b (1.93 GB), well inside the 16 GB rule.
 
-name: knowledge-and-vote
+name: knowledge-clean-check
 stages:
   - name: clean
     type: map
     model: qwen2.5:3b
-    batch: 5
-    prompt: prompts/clean.md
-
-  - name: category
-    type: vote
-    models: [qwen2.5:3b, qwen2.5:1.5b]
     batch: 10
-    column: category
-    prompt: prompts/category-vote.md
+    prompt: prompts/clean.md
 
   - name: check
     type: verify
     model: qwen2.5:3b
-    batch: 5
+    batch: 10
     prompt: prompts/check.md
     retry: 1
