@@ -1,0 +1,20 @@
+# Fallback variant of team.yml: same cleaner and verifier, no category vote.
+# Use this if a test fight shows the vote stage is not changing results, or if
+# pound-for-pound (net repair per GB) matters more than the extra category
+# repairs: this team loads only qwen2.5:3b (1.93 GB).
+# Try it with: TEAM=team-fallback.yml make fight  (after copying it to the repo root)
+
+name: knowledge-no-vote
+stages:
+  - name: clean
+    type: map
+    model: qwen2.5:3b
+    batch: 5
+    prompt: prompts/clean.md
+
+  - name: check
+    type: verify
+    model: qwen2.5:3b
+    batch: 5
+    prompt: prompts/check.md
+    retry: 1
