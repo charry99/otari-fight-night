@@ -17,7 +17,10 @@
 # 50-row scored fight has to finish in one sitting, so the vote is out
 # and batches are 10. The vote design is kept in git history.
 #
-# Model: qwen2.5:3b (1.93 GB), well inside the 16 GB rule.
+# Models: qwen2.5:3b for clean (1.93 GB), qwen2.5:1.5b for check (~1.0 GB);
+# ~2.9 GB of weights, well inside the 16 GB rule. The verifier runs the
+# smaller model because verification is mostly format checking against the
+# tables, and this CPU-only machine needs the speed.
 
 name: knowledge-clean-check
 stages:
@@ -29,7 +32,7 @@ stages:
 
   - name: check
     type: verify
-    model: qwen2.5:3b
+    model: qwen2.5:1.5b
     batch: 10
     prompt: prompts/check.md
     retry: 1
