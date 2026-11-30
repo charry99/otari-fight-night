@@ -14,27 +14,25 @@
 # An earlier three-stage design added a two-model vote on the category
 # column between clean and check. It scored well on a 20-row test fight
 # but roughly doubled the team's runtime; on this CPU-only machine the
-# 50-row scored fight has to finish in one sitting, so the vote is out.
-# The vote design is kept in git history.
+# 50-row scored fight has to finish in one sitting, so the vote is out
+# and batches are 10. The vote design is kept in git history.
 #
-# Models: qwen2.5:1.5b for both stages (~1.0 GB), well inside the 16 GB
-# rule. The repairs here are mostly mechanical (vendor table, category
-# map, date and amount formats), so the smaller model plus explicit
-# tables carries them, and this CPU-only machine needs the speed: a 3B
-# version of this team could not finish the 50-row fight in one sitting
-# on this box. Batch 15 keeps prompt + output inside the 4096 context.
+# Models: qwen2.5:3b for clean (1.93 GB), qwen2.5:1.5b for check (~1.0 GB);
+# ~2.9 GB of weights, well inside the 16 GB rule. The verifier runs the
+# smaller model because verification is mostly format checking against the
+# tables, and this CPU-only machine needs the speed.
 
 name: knowledge-clean-check
 stages:
   - name: clean
     type: map
-    model: qwen2.5:1.5b
-    batch: 15
+    model: qwen2.5:3b
+    batch: 10
     prompt: prompts/clean.md
 
   - name: check
     type: verify
     model: qwen2.5:1.5b
-    batch: 15
+    batch: 10
     prompt: prompts/check.md
     retry: 1
